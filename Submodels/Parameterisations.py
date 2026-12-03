@@ -136,22 +136,22 @@ class AirfoilParameterisation:
 
 
     def BezierCurve3(self,
-                     coefficients: np.typing.NDArray[np.floating],
-                     u: np.typing.NDArray[np.floating],
-                     ) -> np.typing.NDArray[np.floating]:
+                     coefficients: np.typing.NDArray[np.float64],
+                     u: np.typing.NDArray[np.float64],
+                     ) -> np.typing.NDArray[np.float64]:
         """
         Calculate a 3rd degree Bezier curve.
 
         Parameters
          ----------
-        - coefficients : np.typing.NDArray[np.floating]
+        - coefficients : np.typing.NDArray[np.float64]
             List of 4 control points for the Bezier curve.
-        - u : np.typing.NDArray[np.floating]
+        - u : np.typing.NDArray[np.float64]
             Array ranging from 0 to 1.
 
         Returns
         -------
-        - y : np.typing.NDArray[np.floating]
+        - y : np.typing.NDArray[np.float64]
             An array of the Bezier curve values evaluated at each of the
             points in u.
         """
@@ -170,22 +170,22 @@ class AirfoilParameterisation:
 
 
     def BezierCurve4(self,
-                     coefficients: np.typing.NDArray[np.floating],
-                     u: np.typing.NDArray[np.floating],
-                     ) -> np.typing.NDArray[np.floating]:
+                     coefficients: np.typing.NDArray[np.float64],
+                     u: np.typing.NDArray[np.float64],
+                     ) -> np.typing.NDArray[np.float64]:
         """
         Calculate a 4th degree Bezier curve.
 
         Parameters
         ----------
-        - coefficients : np.typing.NDArray[np.floating]
+        - coefficients : np.typing.NDArray[np.float64]
             Array of 5 control points for the Bezier curve.
-        - u : np.typing.NDArray[np.floating]
+        - u : np.typing.NDArray[np.float64]
             Array ranging from 0 to 1.
 
         Returns
         -------
-        y : np.typing.NDArray[np.floating]
+        y : np.typing.NDArray[np.float64]
             An array of the Bezier curve values evaluated at each of the
             points in u.
         """
@@ -204,22 +204,22 @@ class AirfoilParameterisation:
 
 
     def GetCamberAngleDistribution(self,
-                                   x: np.typing.NDArray[np.floating],
-                                   y: np.typing.NDArray[np.floating],
-                                   ) -> np.typing.NDArray[np.floating]:
+                                   x: np.typing.NDArray[np.float64],
+                                   y: np.typing.NDArray[np.float64],
+                                   ) -> np.typing.NDArray[np.float64]:
         """
         Calculate the camber angle distribution over the length of the airfoil.
 
         Parameters
         ----------
-        - x : np.typing.NDArray[np.floating]
+        - x : np.typing.NDArray[np.float64]
             Array of x-coordinates along the airfoil.
-        - y : np.typing.NDArray[np.floating]
+        - y : np.typing.NDArray[np.float64]
             Array of camber values corresponding to the x-coordinates.
 
         Returns
         -------
-        - theta : np.typing.NDArray[np.floating]
+        - theta : np.typing.NDArray[np.float64]
             Array of camber gradient angles at each x-coordinate.
         """
 
@@ -253,7 +253,7 @@ class AirfoilParameterisation:
         # profile name
         try:
             reference_coordinates = np.genfromtxt(reference_file,
-                                                  dtype=np.floating,
+                                                  dtype=np.float64,
                                                   skip_header=1)
         except FileNotFoundError as err:
             raise FileNotFoundError(f"The file {reference_file} does not exist in the current working directory.") from err
@@ -264,9 +264,9 @@ class AirfoilParameterisation:
 
         if len(reference_coordinates[:self.idx_LE + 1, 0]) > len(reference_coordinates[self.idx_LE:, 0]):
             # If there are more upper coordinates than lower coordinates
-            self.lower_coords: np.typing.NDArray[np.floating] = reference_coordinates[self.idx_LE:, 1] - np.flip(reference_coordinates[:self.idx_LE + 1, 1])[0]  # Also shift the lower coordinates to zero if they are not already at 0
+            self.lower_coords: np.typing.NDArray[np.float64] = reference_coordinates[self.idx_LE:, 1] - np.flip(reference_coordinates[:self.idx_LE + 1, 1])[0]  # Also shift the lower coordinates to zero if they are not already at 0
             x_camber = reference_coordinates[self.idx_LE:, 0]
-            self.upper_coords: np.typing.NDArray[np.floating] = interpolate.make_splrep(x=np.flip(reference_coordinates[:self.idx_LE + 1, 0]),
+            self.upper_coords: np.typing.NDArray[np.float64] = interpolate.make_splrep(x=np.flip(reference_coordinates[:self.idx_LE + 1, 0]),
                                                                                         y=np.flip(reference_coordinates[:self.idx_LE + 1, 1]),
                                                                                         k=3,
                                                                                         s=0)(x_camber) - np.flip(reference_coordinates[:self.idx_LE + 1, 1])[0]
@@ -274,17 +274,17 @@ class AirfoilParameterisation:
 
         elif len(reference_coordinates[:self.idx_LE + 1, 0]) < len(reference_coordinates[self.idx_LE:, 0]):
             # If there are more lower coordinates than upper coordinates
-            self.upper_coords: np.typing.NDArray[np.floating] = np.flip(reference_coordinates[:self.idx_LE + 1, 1]) - reference_coordinates[self.idx_LE:, 1][0]  # Also shift the upper coordinates to zero if they are not already at 0
+            self.upper_coords: np.typing.NDArray[np.float64] = np.flip(reference_coordinates[:self.idx_LE + 1, 1]) - reference_coordinates[self.idx_LE:, 1][0]  # Also shift the upper coordinates to zero if they are not already at 0
             x_camber = np.flip(reference_coordinates[:self.idx_LE + 1, 0])
-            self.lower_coords: np.typing.NDArray[np.floating] = interpolate.make_splrep(x=reference_coordinates[self.idx_LE:, 0],
+            self.lower_coords: np.typing.NDArray[np.float64] = interpolate.make_splrep(x=reference_coordinates[self.idx_LE:, 0],
                                                                                         y=reference_coordinates[self.idx_LE:, 1],
                                                                                         k=3,
                                                                                         s=0)(x_camber) - reference_coordinates[self.idx_LE:, 1][0]
             self.x = reference_coordinates[self.idx_LE:, 0]
         else:
             # If there are an equal number of upper and lower surface coordinates
-            self.upper_coords: np.typing.NDArray[np.floating] = np.flip(reference_coordinates[:self.idx_LE + 1, 1]) - np.flip(reference_coordinates[:self.idx_LE + 1, 1])[0]  # Also shift the upper coordinates to zero if they are not already at 0
-            self.lower_coords: np.typing.NDArray[np.floating] = reference_coordinates[self.idx_LE:, 1] - np.flip(reference_coordinates[:self.idx_LE + 1, 1])[0]
+            self.upper_coords: np.typing.NDArray[np.float64] = np.flip(reference_coordinates[:self.idx_LE + 1, 1]) - np.flip(reference_coordinates[:self.idx_LE + 1, 1])[0]  # Also shift the upper coordinates to zero if they are not already at 0
+            self.lower_coords: np.typing.NDArray[np.float64] = reference_coordinates[self.idx_LE:, 1] - np.flip(reference_coordinates[:self.idx_LE + 1, 1])[0]
             x_camber = (np.flip(reference_coordinates[:self.idx_LE + 1, 0]) + reference_coordinates[self.idx_LE:, 0]) / 2
             self.x = x_camber
 
@@ -310,7 +310,7 @@ class AirfoilParameterisation:
         self.reference_data = reference_coordinates
 
 
-    def GetReferenceParameters(self) -> dict[str, np.floating]:
+    def GetReferenceParameters(self) -> dict[str, np.float64]:
         """
         Extract key parameters of the reference profile from the thickness and
         camber distributions.
@@ -352,17 +352,17 @@ class AirfoilParameterisation:
         self.idx_maxT: int = np.where(self.thickness_distribution == np.max(self.thickness_distribution))[0][0]
         self.idx_maxC: int = np.where(self.camber_distribution == np.max(self.camber_distribution))[0][0]
 
-        x_t: np.floating = self.x_points_thickness[self.idx_maxT]  # X-coordinate of maximum thickness
-        y_t: np.floating = self.thickness_distribution[self.idx_maxT]  # Maximum thickness
-        x_c: np.floating = self.x_points_camber[self.idx_maxC]  # X-coordinate of maximum camber
-        y_c: np.floating = self.camber_distribution[self.idx_maxC]  # Maximum camber
-        z_TE: np.floating = self.camber_distribution[-1]  # Trailing edge vertical displacement
-        dz_TE: np.floating = self.thickness_distribution[-1]  # Half thickness of the trailing edge
+        x_t: np.float64 = self.x_points_thickness[self.idx_maxT]  # X-coordinate of maximum thickness
+        y_t: np.float64 = self.thickness_distribution[self.idx_maxT]  # Maximum thickness
+        x_c: np.float64 = self.x_points_camber[self.idx_maxC]  # X-coordinate of maximum camber
+        y_c: np.float64 = self.camber_distribution[self.idx_maxC]  # Maximum camber
+        z_TE: np.float64 = self.camber_distribution[-1]  # Trailing edge vertical displacement
+        dz_TE: np.float64 = self.thickness_distribution[-1]  # Half thickness of the trailing edge
 
         # To find the radius of curvature of the leading edge, we fit a circle to the points within the first 2 % of the upper surface
         def GetLeadingEdgeRadius(params: tuple[float, float, float],
-                                 x: np.typing.NDArray[np.floating],
-                                 y: np.typing.NDArray[np.floating]) -> np.typing.NDArray[np.floating]:
+                                 x: np.typing.NDArray[np.float64],
+                                 y: np.typing.NDArray[np.float64]) -> np.typing.NDArray[np.float64]:
             xc, yc, r = params
             return np.sqrt((x - xc) ** 2 + (y - yc) ** 2) - r
 
@@ -395,10 +395,10 @@ class AirfoilParameterisation:
 
     def GetThicknessControlPoints(self,
                                   airfoil_params: dict[str, float],
-                                  ) -> tuple[np.typing.NDArray[np.floating],
-                                             np.typing.NDArray[np.floating],
-                                             np.typing.NDArray[np.floating],
-                                             np.typing.NDArray[np.floating]]:
+                                  ) -> tuple[np.typing.NDArray[np.float64],
+                                             np.typing.NDArray[np.float64],
+                                             np.typing.NDArray[np.float64],
+                                             np.typing.NDArray[np.float64]]:
         """
         Calculate the control points for the thickness distribution
         Bezier curves.
@@ -424,16 +424,16 @@ class AirfoilParameterisation:
 
         Returns
         -------
-        - x_leading_edge_thickness_coeff : np.typing.NDArray[np.floating]
+        - x_leading_edge_thickness_coeff : np.typing.NDArray[np.float64]
             X-coordinates of the control points for the leading edge
             thickness Bezier curve.
-        - y_leading_edge_thickness_coeff : np.typing.NDArray[np.floating]
+        - y_leading_edge_thickness_coeff : np.typing.NDArray[np.float64]
             Y-coordinates of the control points for the leading edge
             thickness Bezier curve.
-        - x_trailing_edge_thickness_coeff : np.typing.NDArray[np.floating]
+        - x_trailing_edge_thickness_coeff : np.typing.NDArray[np.float64]
             X-coordinates of the control points for the trailing edge
             thickness Bezier curve.
-        - y_trailing_edge_thickness_coeff : np.typing.NDArray[np.floating]
+        - y_trailing_edge_thickness_coeff : np.typing.NDArray[np.float64]
             Y-coordinates of the control points for the trailing edge
             thickness Bezier curve.
         """
@@ -474,10 +474,10 @@ class AirfoilParameterisation:
 
     def GetCamberControlPoints(self,
                                airfoil_params: dict[str, float],
-                               ) -> tuple[np.typing.NDArray[np.floating],
-                                          np.typing.NDArray[np.floating],
-                                          np.typing.NDArray[np.floating],
-                                          np.typing.NDArray[np.floating]]:
+                               ) -> tuple[np.typing.NDArray[np.float64],
+                                          np.typing.NDArray[np.float64],
+                                          np.typing.NDArray[np.float64],
+                                          np.typing.NDArray[np.float64]]:
         """
         Calculate the control points for the camber distribution Bezier curves.
 
@@ -504,16 +504,16 @@ class AirfoilParameterisation:
 
         Returns
         -------
-        - x_leading_edge_camber_coeff : np.typing.NDArray[np.floating]
+        - x_leading_edge_camber_coeff : np.typing.NDArray[np.float64]
             X-coordinates of the control points for the leading edge camber
             Bezier curve.
-        - y_leading_edge_camber_coeff : np.typing.NDArray[np.floating]
+        - y_leading_edge_camber_coeff : np.typing.NDArray[np.float64]
             Y-coordinates of the control points for the leading edge camber
             Bezier curve.
-        - x_trailing_edge_camber_coeff : np.typing.NDArray[np.floating]
+        - x_trailing_edge_camber_coeff : np.typing.NDArray[np.float64]
             X-coordinates of the control points for the trailing edge camber
             Bezier curve.
-        - y_trailing_edge_camber_coeff : np.typing.NDArray[np.floating]
+        - y_trailing_edge_camber_coeff : np.typing.NDArray[np.float64]
             Y-coordinates of the control points for the trailing edge camber
             Bezier curve.
         """
@@ -556,37 +556,37 @@ class AirfoilParameterisation:
 
 
     def ConvertBezier2AirfoilCoordinates(self,
-                                         thickness_x: np.typing.NDArray[np.floating],
-                                         thickness: np.typing.NDArray[np.floating],
-                                         camber_x: np.typing.NDArray[np.floating],
-                                         camber: np.typing.NDArray[np.floating],
-                                         ) -> tuple[np.typing.NDArray[np.floating],
-                                                    np.typing.NDArray[np.floating],
-                                                    np.typing.NDArray[np.floating],
-                                                    np.typing.NDArray[np.floating]]:
+                                         thickness_x: np.typing.NDArray[np.float64],
+                                         thickness: np.typing.NDArray[np.float64],
+                                         camber_x: np.typing.NDArray[np.float64],
+                                         camber: np.typing.NDArray[np.float64],
+                                         ) -> tuple[np.typing.NDArray[np.float64],
+                                                    np.typing.NDArray[np.float64],
+                                                    np.typing.NDArray[np.float64],
+                                                    np.typing.NDArray[np.float64]]:
         """
         Convert Bezier curves to airfoil coordinates.
 
         Parameters
         ----------
-        - thickness_x : np.typing.NDArray[np.floating]
+        - thickness_x : np.typing.NDArray[np.float64]
             Array of x-coordinates for the thickness distribution.
-        - thickness : np.typing.NDArray[np.floating]
+        - thickness : np.typing.NDArray[np.float64]
             Array of thickness values corresponding to the x-coordinates.
-        - camber_x : np.typing.NDArray[np.floating]
+        - camber_x : np.typing.NDArray[np.float64]
             Array of x-coordinates for the camber distribution.
-        - camber : np.typing.NDArray[np.floating]
+        - camber : np.typing.NDArray[np.float64]
             Array of camber values corresponding to the x-coordinates.
 
         Returns
         -------
-        - upper_x : np.typing.NDArray[np.floating]
+        - upper_x : np.typing.NDArray[np.float64]
             Array of x-coordinates for the upper surface of the airfoil.
-        - upper_y : np.typing.NDArray[np.floating]
+        - upper_y : np.typing.NDArray[np.float64]
             Array of y-coordinates for the upper surface of the airfoil.
-        - lower_x : np.typing.NDArray[np.floating]
+        - lower_x : np.typing.NDArray[np.float64]
             Array of x-coordinates for the lower surface of the airfoil.
-        - lower_y : np.typing.NDArray[np.floating]
+        - lower_y : np.typing.NDArray[np.float64]
             Array of y-coordinates for the lower surface of the airfoil.
         """
 
@@ -608,16 +608,16 @@ class AirfoilParameterisation:
 
 
     def GenerateBezierUVectors(self,
-                               ) -> tuple[np.typing.NDArray[np.floating],
-                                          np.typing.NDArray[np.floating]]:
+                               ) -> tuple[np.typing.NDArray[np.float64],
+                                          np.typing.NDArray[np.float64]]:
         """
         Create u-vectors for Bezier curve generation.
 
         Returns
         -------
-        - u_leading_edge : np.typing.NDArray[np.floating]
+        - u_leading_edge : np.typing.NDArray[np.float64]
             Array of u-values for the leading edge Bezier curve.
-        - u_trailing_edge : np.typing.NDArray[np.floating]
+        - u_trailing_edge : np.typing.NDArray[np.float64]
             Array of u-values for the trailing edge Bezier curve.
         """
 
@@ -633,10 +633,10 @@ class AirfoilParameterisation:
 
     def ComputeBezierCurves(self,
                             airfoil_params: dict[str, float],
-                            ) -> tuple[np.typing.NDArray[np.floating],
-                                       np.typing.NDArray[np.floating],
-                                       np.typing.NDArray[np.floating],
-                                       np.typing.NDArray[np.floating]]:
+                            ) -> tuple[np.typing.NDArray[np.float64],
+                                       np.typing.NDArray[np.float64],
+                                       np.typing.NDArray[np.float64],
+                                       np.typing.NDArray[np.float64]]:
         """
         Calculate the thickness and camber Bezier distributions.
 
@@ -647,13 +647,13 @@ class AirfoilParameterisation:
 
         Returns
         -------
-        - bezier_thickness : np.typing.NDArray[np.floating]
+        - bezier_thickness : np.typing.NDArray[np.float64]
             Array of thickness values along the airfoil.
-        - bezier_thickness_x : np.typing.NDArray[np.floating]
+        - bezier_thickness_x : np.typing.NDArray[np.float64]
             Array of x-coordinates corresponding to the thickness values.
-        - bezier_camber : np.typing.NDArray[np.floating]
+        - bezier_camber : np.typing.NDArray[np.float64]
             Array of camber values along the airfoil.
-        - bezier_camber_x : np.typing.NDArray[np.floating]
+        - bezier_camber_x : np.typing.NDArray[np.float64]
             Array of x-coordinates corresponding to the camber values.
         """
 
@@ -728,10 +728,10 @@ class AirfoilParameterisation:
 
     def ComputeProfileCoordinates(self,
                                   airfoil_params: dict[str, float],
-                                  ) -> tuple[np.typing.NDArray[np.floating],
-                                             np.typing.NDArray[np.floating],
-                                             np.typing.NDArray[np.floating],
-                                             np.typing.NDArray[np.floating]]:
+                                  ) -> tuple[np.typing.NDArray[np.float64],
+                                             np.typing.NDArray[np.float64],
+                                             np.typing.NDArray[np.float64],
+                                             np.typing.NDArray[np.float64]]:
         """
         Calculate the airfoil coordinates from the Bezier control points.
 
@@ -742,13 +742,13 @@ class AirfoilParameterisation:
 
         Returns
         -------
-        - upper_x : np.typing.NDArray[np.floating]
+        - upper_x : np.typing.NDArray[np.float64]
             Array of x-coordinates for the upper surface of the airfoil.
-        - upper_y : np.typing.NDArray[np.floating]
+        - upper_y : np.typing.NDArray[np.float64]
             Array of y-coordinates for the upper surface of the airfoil.
-        - lower_x : np.typing.NDArray[np.floating]
+        - lower_x : np.typing.NDArray[np.float64]
             Array of x-coordinates for the lower surface of the airfoil.
-        - lower_y : np.typing.NDArray[np.floating]
+        - lower_y : np.typing.NDArray[np.float64]
             Array of y-coordinates for the lower surface of the airfoil.
         """
 
@@ -769,7 +769,7 @@ class AirfoilParameterisation:
 
 
     def CheckOptimizedResult(self,
-                             airfoil_params: dict[str, float | np.floating],
+                             airfoil_params: dict[str, float | np.float64],
                              reference_file: Path = None,
                              ) -> None:
         """
@@ -778,7 +778,7 @@ class AirfoilParameterisation:
 
         Parameters
         ----------
-        - airfoil_params : dict[str, float | np.floating]
+        - airfoil_params : dict[str, float | np.float64]
             A dictionary containing the airfoil parameterisation parameters.
         - reference_file : Path, optional
             The path to the reference file against which the fitting took
@@ -864,14 +864,14 @@ class AirfoilParameterisation:
 
 
     def Objective(self,
-                  x: np.typing.NDArray[np.floating],
+                  x: np.typing.NDArray[np.float64],
                   reference_file: Path = None) -> float:
         """
         Objective function for minimization.
 
         Parameters
         ----------
-        - x : np.typing.NDArray[np.floating]
+        - x : np.typing.NDArray[np.float64]
             Array of normalised design variables, which are denormalised using
             the guess design vector given by self.guess_design_vector.
         - reference_file : Path, Optional

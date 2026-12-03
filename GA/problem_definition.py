@@ -1,4 +1,8 @@
 """
+
+IMPORTANT: Remember to set run_viscous = False to True after testing
+
+
 problem_definition
 ==================
 
@@ -490,7 +494,7 @@ class OptimisationProblem(ElementwiseProblem):
 
     def _evaluate(self,
                   x: dict[str, float | int],
-                  out: dict[str, np.typing.NDArray[np.floating]],
+                  out: dict[str, np.typing.NDArray[np.float64]],
                   *args,
                   **kwargs) -> None:
         """
@@ -545,7 +549,7 @@ class OptimisationProblem(ElementwiseProblem):
                 UDC_interface = self._UDC(operating_conditions=self.oper,
                                           ref_length=self.Lref,
                                           analysis_name=self.analysis_name,
-                                          run_viscous=True,
+                                          run_viscous=False,
                                           **kwargs)
                 if design_okay:
                     # Duplicate check required for a multi-point analysis
@@ -565,7 +569,7 @@ class OptimisationProblem(ElementwiseProblem):
                         exit_flag = ExitFlag.CRASH
                         UDC_outputs[idx] = copy.copy(self.CRASH_OUTPUTS)
                         if self.verbose:
-                            print(f"[UDC_ERROR] OP={idx}, case={self.analysis_name}: {e}")
+                            print()
 
                     # Set valid_grid to true to skip the grid checking routines
                     # for the next operating point if the solver exited with a
@@ -574,7 +578,7 @@ class OptimisationProblem(ElementwiseProblem):
                         valid_grid = True
                 else:
                     # If any of the operating points are infeasible,
-                    #  set crash outputs.
+                    # set crash outputs.
                     UDC_outputs[idx] = copy.copy(self.CRASH_OUTPUTS)
 
         # Obtain objective(s)
