@@ -159,10 +159,10 @@ class fileHandlingMTSET:
 
 
     def __init__(self,
-                 params_CB: dict[str, float | np.floating],
-                 params_duct: dict[str, float | np.floating],
+                 params_CB: dict[str, float | np.float64],
+                 params_duct: dict[str, float | np.float64],
                  analysis_name: str,
-                 ref_length: float | np.floating,
+                 ref_length: float | np.float64,
                  external_input : bool = False,
                  domain_boundaries : Optional[list[float]] = None,
                  ) -> None:
@@ -173,13 +173,13 @@ class fileHandlingMTSET:
 
         Parameters
         ----------
-        - params_CB : dict[str, float | np.floating]
+        - params_CB : dict[str, float | np.float64]
             Dictionary containing parameters for the centerbody.
-        - params_duct : dict[str, float | np.floating]
+        - params_duct : dict[str, float | np.float64]
             Dictionary containing parameters for the duct.
         - analysis_name : str
             Name of the case being handled.
-        - ref_length : float | np.floating
+        - ref_length : float | np.float64
             The reference length used by MTFLOW to non-dimensionalise all
             the dimensions.
         - external_input : bool, optional
@@ -200,6 +200,7 @@ class fileHandlingMTSET:
         # Input validation
         # Required keys for parameter dictionaries
         required_keys = {"Leading Edge X-Coordinate",
+                         "Leading Edge Y-Coordinate",
                          "Chord Length",
                          "b_0", "b_2", "b_8", "b_15", "b_17",
                          "x_t", "y_t", "x_c", "y_c",
@@ -215,7 +216,7 @@ class fileHandlingMTSET:
 
         # Only perform complete input validation if the input dictionaries
         # contain data
-        keys_to_check = {"Leading Edge X-Coordinate", "Chord Length"}
+        keys_to_check = {"Leading Edge X-Coordinate", "Leading Edge Y-Coordinate", "Chord Length"}
         if not external_input:
             keys_to_check = required_keys
 
@@ -300,8 +301,8 @@ class fileHandlingMTSET:
 
 
     def GetProfileCoordinates(self,
-                              airfoil_parameters: dict[str, float | np.floating],
-                              ) -> np.typing.NDArray[np.floating]:
+                              airfoil_parameters: dict[str, float | np.float64],
+                              ) -> np.typing.NDArray[np.float64]:
         """
         Compute the profile coordinates of an airfoil based on given design
         parameters and leading edge coordinates. Note that the outputs are
@@ -309,12 +310,12 @@ class fileHandlingMTSET:
 
         Parameters
         ----------
-        - airfoil_parameters : dict[str, float | np.floating]
+        - airfoil_parameters : dict[str, float | np.float64]
             Dictionary of design parameters for the profile parameterisation.
 
         Returns
         -------
-        - np.typing.NDArray[np.floating]
+        - np.typing.NDArray[np.float64]
             A 2D numpy array of shape (N, 2) containing the x and y
             coordinates of the airfoil profile.
         """
@@ -339,17 +340,17 @@ class fileHandlingMTSET:
 
 
     def GenerateMTSETInput(self,
-                           xy_centerbody: Optional[np.typing.NDArray[np.floating]] = None,
-                           xy_duct: Optional[np.typing.NDArray[np.floating]] = None,
+                           xy_centerbody: Optional[np.typing.NDArray[np.float64]] = None,
+                           xy_duct: Optional[np.typing.NDArray[np.float64]] = None,
                            ) -> None:
         """
         Write the MTSET input file walls.xxx for the given case.
 
         Parameters
         ----------
-        - xy_centerbody : Optional[np.typing.NDArray[np.floating]], optional
+        - xy_centerbody : Optional[np.typing.NDArray[np.float64]], optional
             Tuple containing the x and y coordinates of the centerbody profile.
-        - xy_duct : Optional[np.typing.NDArray[np.floating]], optional
+        - xy_duct : Optional[np.typing.NDArray[np.float64]], optional
             Tuple containing the x and y coordinates of the duct profile.
 
         Returns
@@ -478,11 +479,11 @@ class fileHandlingMTFLO:
 
     @staticmethod
     def RotateProfile(pitch: float,
-                      x_u: np.typing.NDArray[np.floating],
-                      x_l: np.typing.NDArray[np.floating],
-                      y_u: np.typing.NDArray[np.floating],
-                      y_l: np.typing.NDArray[np.floating],
-                      ) -> tuple[np.typing.NDArray[np.floating]]:
+                      x_u: np.typing.NDArray[np.float64],
+                      x_l: np.typing.NDArray[np.float64],
+                      y_u: np.typing.NDArray[np.float64],
+                      y_l: np.typing.NDArray[np.float64],
+                      ) -> tuple[np.typing.NDArray[np.float64]]:
         """
         Rotate a set of x,y coordinates counter-clockwise over the
         specified angle.
@@ -491,24 +492,24 @@ class fileHandlingMTFLO:
         ----------
         - pitch : float
             The blade pitch angle in radians.
-        - x_u : np.typing.NDArray[np.floating]
+        - x_u : np.typing.NDArray[np.float64]
             The upper surface x-coordinates.
-        - x_l : np.typing.NDArray[np.floating]
+        - x_l : np.typing.NDArray[np.float64]
             The lower surface x-coordinates.
-        - y_u : np.typing.NDArray[np.floating]
+        - y_u : np.typing.NDArray[np.float64]
             The upper surface y-coordinates.
-        - y_l : np.typing.NDArray[np.floating]
+        - y_l : np.typing.NDArray[np.float64]
             The lower surface y-coordinates
 
         Returns
         -------
-        - rotated_upper_x : np.typing.NDArray[np.floating]
+        - rotated_upper_x : np.typing.NDArray[np.float64]
             The x-coordinates of the rotated upper surface.
-        - rotated_upper_y : np.typing.NDArray[np.floating]
+        - rotated_upper_y : np.typing.NDArray[np.float64]
             The y-coordinates of the rotated upper surface.
-        - rotated_lower_x : np.typing.NDArray[np.floating]
+        - rotated_lower_x : np.typing.NDArray[np.float64]
             The x-coordinates of the rotated lower surface.
-        - rotated_lower_y : np.typing.NDArray[np.floating]
+        - rotated_lower_y : np.typing.NDArray[np.float64]
             The y-coordinates of the rotated lower surface.
         """
 
@@ -552,40 +553,40 @@ class fileHandlingMTFLO:
 
 
     @staticmethod
-    def PlanarToCylindrical(y_u: np.typing.NDArray[np.floating],
-                            y_l: np.typing.NDArray[np.floating],
+    def PlanarToCylindrical(y_u: np.typing.NDArray[np.float64],
+                            y_l: np.typing.NDArray[np.float64],
                             r: float,
-                            ) -> tuple[np.typing.NDArray[np.floating],
-                                       np.typing.NDArray[np.floating],
-                                       np.typing.NDArray[np.floating],
-                                       np.typing.NDArray[np.floating],
-                                       np.typing.NDArray[np.floating],
-                                       np.typing.NDArray[np.floating]]:
+                            ) -> tuple[np.typing.NDArray[np.float64],
+                                       np.typing.NDArray[np.float64],
+                                       np.typing.NDArray[np.float64],
+                                       np.typing.NDArray[np.float64],
+                                       np.typing.NDArray[np.float64],
+                                       np.typing.NDArray[np.float64]]:
         """
         Convert the planar airfoil coordinates to cylindrical coordinates.
 
         Parameters
         ----------
-        - y_u : np.typing.NDArray[np.floating]
+        - y_u : np.typing.NDArray[np.float64]
             The y-coordinates of the upper surface.
-        - y_l : np.typing.NDArray[np.floating]
+        - y_l : np.typing.NDArray[np.float64]
             The y-coordinates of the lower surface.
         - r : float
             The radius of the cylindrical surface.
 
         Returns
         -------
-        - y_section_upper : np.typing.NDArray[np.floating]
+        - y_section_upper : np.typing.NDArray[np.float64]
             The y-coordinates of the upper surface in cylindrical coordinates.
-        - y_section_lower : np.typing.NDArray[np.floating]
+        - y_section_lower : np.typing.NDArray[np.float64]
             The y-coordinates of the lower surface in cylindrical coordinates.
-        - y_camber : np.typing.NDArray[np.floating]
+        - y_camber : np.typing.NDArray[np.float64]
             The y-coordinates of the camber line in cylindrical coordinates.
-        - z_section_upper : np.typing.NDArray[np.floating]
+        - z_section_upper : np.typing.NDArray[np.float64]
             The z-coordinates of the upper surface in cylindrical coordinates.
-        - z_section_lower : np.typing.NDArray[np.floating]
+        - z_section_lower : np.typing.NDArray[np.float64]
             The z-coordinates of the lower surface in cylindrical coordinates.
-        - z_camber : np.typing.NDArray[np.floating]
+        - z_camber : np.typing.NDArray[np.float64]
             The z-coordinates of the camber line in cylindrical coordinates.
         """
 
@@ -616,30 +617,30 @@ class fileHandlingMTFLO:
 
 
     @staticmethod
-    def CircumferentialThickness(y_u: np.typing.NDArray[np.floating],
-                                 z_u: np.typing.NDArray[np.floating],
-                                 y_l: np.typing.NDArray[np.floating],
-                                 z_l: np.typing.NDArray[np.floating],
-                                 r: float) -> np.typing.NDArray[np.floating]:
+    def CircumferentialThickness(y_u: np.typing.NDArray[np.float64],
+                                 z_u: np.typing.NDArray[np.float64],
+                                 y_l: np.typing.NDArray[np.float64],
+                                 z_l: np.typing.NDArray[np.float64],
+                                 r: float) -> np.typing.NDArray[np.float64]:
         """
         Compute the circumferential blade thickness distribution
 
         Parameters
         ----------
-        - y_u : np.typing.NDArray[np.floating]
+        - y_u : np.typing.NDArray[np.float64]
             The y-coordinates of the upper surface.
-        - z_u : np.typing.NDArray[np.floating]
+        - z_u : np.typing.NDArray[np.float64]
             The z-coordinates of the upper surface.
-        - y_l : np.typing.NDArray[np.floating]
+        - y_l : np.typing.NDArray[np.float64]
             The y-coordinates of the lower surface.
-        - z_l : np.typing.NDArray[np.floating]
+        - z_l : np.typing.NDArray[np.float64]
             The z-coordinates of the lower surface.
         - r : float
             The radius of the cylindrical surface.
 
         Returns
         -------
-        - r * angle_range : np.typing.NDArray[np.floating]
+        - r * angle_range : np.typing.NDArray[np.float64]
             An array representing the circumferential thickness distribution
             along the blade profile, calculated as the arc length subtended
             by the angular separation between the upper and lower surfaces.
@@ -659,37 +660,37 @@ class fileHandlingMTFLO:
 
 
     @staticmethod
-    def GeometricBladeSlope(y_camber: np.typing.NDArray[np.floating],
-                            x_camber: np.typing.NDArray[np.floating],
-                            z_camber: np.typing.NDArray[np.floating],
-                            ) -> tuple[np.typing.NDArray[np.floating],
-                                       np.typing.NDArray[np.floating],
-                                       np.typing.NDArray[np.floating]]:
+    def GeometricBladeSlope(y_camber: np.typing.NDArray[np.float64],
+                            x_camber: np.typing.NDArray[np.float64],
+                            z_camber: np.typing.NDArray[np.float64],
+                            ) -> tuple[np.typing.NDArray[np.float64],
+                                       np.typing.NDArray[np.float64],
+                                       np.typing.NDArray[np.float64]]:
         """
         Compute the geometric blade slope dtheta/dm' in the m'-theta
         coordinate system.
 
         Parameters
         ----------
-        - y_camber : np.typing.NDArray[np.floating]
+        - y_camber : np.typing.NDArray[np.float64]
             Array of y-coordinates of the (rotated) camber distribution in
             the cylindrical coordinate system.
-        - x_camber : np.typing.NDArray[np.floating]
+        - x_camber : np.typing.NDArray[np.float64]
             Array of x-coordinates of the (rotated) camber distribution in
             the cylindrical coordinate system.
-        - z_camber : np.typing.NDArray[np.floating]
+        - z_camber : np.typing.NDArray[np.float64]
             Array of z-coordinates of the (rotated) camber distribution in
             the cylindrical coordinate system.
 
         Returns
         -------
-        - blade_slope : np.typing.NDArray[np.floating]
+        - blade_slope : np.typing.NDArray[np.float64]
             An array containing the geometric blade slope at every x-coordinate
             along the blade profile.
-        - m_prime : np.typing.NDArray[np.floating]
+        - m_prime : np.typing.NDArray[np.float64]
             An array containing the m' coordinates at which the blade slope
             is defined.
-        - theta : np.typing.NDArray[np.floating]
+        - theta : np.typing.NDArray[np.float64]
             An array containing the circumferential angles theta of the camber
             line along the x-coordinates of the blade profile.
         """
@@ -730,15 +731,15 @@ class fileHandlingMTFLO:
     def plot_blade_data(self,
                         stage: int,
                         radial_point: float,
-                        x_points: np.typing.NDArray[np.floating],
-                        rotated_upper_x: np.typing.NDArray[np.floating],
-                        rotated_upper_y: np.typing.NDArray[np.floating],
-                        rotated_lower_x: np.typing.NDArray[np.floating],
-                        rotated_lower_y: np.typing.NDArray[np.floating],
-                        circumferential_thickness: np.typing.NDArray[np.floating],
-                        blade_slope: np.typing.NDArray[np.floating],
-                        m_prime: np.typing.NDArray[np.floating],
-                        theta: np.typing.NDArray[np.floating]) -> None:
+                        x_points: np.typing.NDArray[np.float64],
+                        rotated_upper_x: np.typing.NDArray[np.float64],
+                        rotated_upper_y: np.typing.NDArray[np.float64],
+                        rotated_lower_x: np.typing.NDArray[np.float64],
+                        rotated_lower_y: np.typing.NDArray[np.float64],
+                        circumferential_thickness: np.typing.NDArray[np.float64],
+                        blade_slope: np.typing.NDArray[np.float64],
+                        m_prime: np.typing.NDArray[np.float64],
+                        theta: np.typing.NDArray[np.float64]) -> None:
         """
         Generate plots visualising the blade geometry.
 
@@ -748,23 +749,23 @@ class fileHandlingMTFLO:
             The stage number of the blade row.
         - radial_point : float
             The radial point along the blade span.
-        - x_points : np.typing.NDArray[np.floating]
+        - x_points : np.typing.NDArray[np.float64]
             The x-coordinates of the blade profile.
-        - rotated_upper_x : np.typing.NDArray[np.floating]
+        - rotated_upper_x : np.typing.NDArray[np.float64]
             The x-coordinates of the upper surface of the blade profile.
-        - rotated_upper_y : np.typing.NDArray[np.floating]
+        - rotated_upper_y : np.typing.NDArray[np.float64]
             The y-coordinates of the upper surface of the blade profile.
-        - rotated_lower_x : np.typing.NDArray[np.floating]
+        - rotated_lower_x : np.typing.NDArray[np.float64]
             The x-coordinates of the lower surface of the blade profile.
-        - rotated_lower_y : np.typing.NDArray[np.floating]
+        - rotated_lower_y : np.typing.NDArray[np.float64]
             The y-coordinates of the lower surface of the blade profile.
-        - circumferential_thickness : np.typing.NDArray[np.floating]
+        - circumferential_thickness : np.typing.NDArray[np.float64]
             The circumferential thickness distribution along the blade profile.
-        - blade_slope : np.typing.NDArray[np.floating]
+        - blade_slope : np.typing.NDArray[np.float64]
             The geometric blade slope distribution along the blade profile.
-        - m_prime : np.typing.NDArray[np.floating]
+        - m_prime : np.typing.NDArray[np.float64]
             The m' coordinates along the blade profile.
-        - theta : np.typing.NDArray[np.floating]
+        - theta : np.typing.NDArray[np.float64]
             The circumferential angles theta of the camber line along the
             blade profile.
 
@@ -1099,7 +1100,7 @@ if __name__ == "__main__":
 
     # Perform test generation of walls.xxx file using dummy inputs
     # Creates a dummy geometry for the centerbody and duct
-    centre_body_coeff = {"b_0": 0., "b_2": 0., "b_8": 2.63935800e-02, "b_15": 7.62111322e-01, "b_17": 0, 'x_t': 0.2855061027842137, 'y_t': 0.07513718500645125, 'x_c': 0.5, 'y_c': 0, 'z_TE': -2.3750854491940602e-33, 'dz_TE': 0.0019396795056937765, 'r_LE': -0.01634872585955984, 'trailing_wedge_angle': 0.15684435833921387, 'trailing_camberline_angle': 0.0, 'leading_edge_direction': 0.0, "Chord Length": 2, "Leading Edge X-Coordinate": 0.3}
+    centre_body_coeff = {"b_0": 0., "b_2": 0., "b_8": 2.63935800e-02, "b_15": 7.62111322e-01, "b_17": 0, 'x_t': 0.2855061027842137, 'y_t': 0.07513718500645125, 'x_c': 0.5, 'y_c': 0, 'z_TE': -2.3750854491940602e-33, 'dz_TE': 0.0019396795056937765, 'r_LE': -0.01634872585955984, 'trailing_wedge_angle': 0.15684435833921387, 'trailing_camberline_angle': 0.0, 'leading_edge_direction': 0.0, "Chord Length": 2, "Leading Edge X-Coordinate": 0.3, "Leading Edge Y-Coordinate": 0.0}
     n2415_coeff = {"b_0": 0.20300919575972556, "b_2": 0.31901972386590877, "b_8": 0.04184620466207193, "b_15": 0.7500824561993612, "b_17": 0.6789808614463232, "x_t": 0.298901583, "y_t": 0.060121131, "x_c": 0.40481558571382253, "y_c": 0.02025376839986754, "z_TE": -0.0003399582707130648, "dz_TE": 0.0017, "r_LE": -0.024240593156029916, "trailing_wedge_angle": 0.16738688797915346, "trailing_camberline_angle": 0.0651960639817597, "leading_edge_direction": 0.09407653642497815, "Chord Length": 2.5, "Leading Edge X-Coordinate": 0, "Leading Edge Y-Coordinate": 1.2}
     n6409_coeff = {"b_0": 0.07979831, "b_2": 0.20013347, "b_8": 0.02901246, "b_15": 0.74993802, "b_17": 0.78496242, 'x_t': 0.30429947838135246, 'y_t': 0.0452171520304373, 'x_c': 0.4249653844429819, 'y_c': 0.06028051002570214, 'z_TE': -0.0003886462495685791, 'dz_TE': 0.0004425237127035188, 'r_LE': -0.009225474218611841, 'trailing_wedge_angle': 0.10293203348896998, 'trailing_camberline_angle': 0.21034003141636426, 'leading_edge_direction': 0.26559481057525414, "Chord Length": 2.5, "Leading Edge X-Coordinate": 0, "Leading Edge Y-Coordinate": 2}
 
@@ -1117,7 +1118,7 @@ if __name__ == "__main__":
                          [n2415_coeff, n2415_coeff]]
 
     starttime = time.time()
-    call_class_MTFLO = fileHandlingMTFLO("test_case", 2)
+    call_class_MTFLO = fileHandlingMTFLO("test_case2", 2)
     call_class_MTFLO.GenerateMTFLOInput(blading_parameters,
                                         design_parameters)
     endtime = time.time()
