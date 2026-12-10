@@ -569,7 +569,7 @@ class OptimisationProblem(ElementwiseProblem):
                         exit_flag = ExitFlag.CRASH
                         UDC_outputs[idx] = copy.copy(self.CRASH_OUTPUTS)
                         if self.verbose:
-                            print()
+                            print(f"[UDC_ERROR] OP={idx}, case={self.analysis_name}: {e}")
 
                     # Set valid_grid to true to skip the grid checking routines
                     # for the next operating point if the solver exited with a

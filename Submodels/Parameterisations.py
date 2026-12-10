@@ -1145,7 +1145,7 @@ if __name__ == "__main__":
     call_class = AirfoilParameterisation()
 
     start_time = time.time()
-    inputfile = Path(__file__).resolve().parent / 'Test Airfoils/n6509.dat'
+    inputfile = Path(__file__).resolve().parent / 'Test Airfoils/n0012.dat'
     airf_params = call_class.FindInitialParameterisation(inputfile)
     end_time = time.time()
     print(f"Execution of FindInitialParameterisation({inputfile}) took {end_time-start_time} seconds")
