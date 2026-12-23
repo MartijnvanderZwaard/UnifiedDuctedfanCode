@@ -56,7 +56,7 @@ from Submodels.MTFLO_call import MTFLO_call # type: ignore
 submodels_path = Path(__file__).resolve().parent / "Submodels"
 
 # Define plot formatting
-plt.rcParams.update({'font.size': 9, "pgf.texsystem": "xelatex", "text.usetex":  True, "pgf.rcfonts": False})
+plt.rcParams.update({'font.size': 9, "pgf.texsystem": "xelatex", "text.usetex":  False, "pgf.rcfonts": False})
 MAJOR_GRID_ALPHA = 0.6
 MINOR_GRID_ALPHA = 0.4
 
