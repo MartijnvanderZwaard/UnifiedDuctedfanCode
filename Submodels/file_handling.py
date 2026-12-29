@@ -436,7 +436,7 @@ class fileHandlingMTFLO:
         None
         """
 
-        self.analysis_name= analysis_name
+        self.analysis_name = analysis_name
         self.ref_length = ref_length
         self.CENTERBODY_ROTOR_THICKNESS = centerbody_rotor_thickness
 
